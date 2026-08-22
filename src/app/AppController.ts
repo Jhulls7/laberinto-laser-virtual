@@ -161,6 +161,7 @@ export class AppController {
   }
 
   private restartGame(): void {
+    if (this.source === 'replay') this.tracker.startReplay();
     this.game.reset();
     this.game.start();
     this.resultsShown = false;
