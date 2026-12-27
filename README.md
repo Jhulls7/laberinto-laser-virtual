@@ -1,13 +1,15 @@
 # Laberinto Láser Virtual
 
-Experiencia cyberpunk de evasión corporal para navegador. Una persona cruza tres cámaras evitando haces rojos virtuales, activa checkpoints y llega a una salida verde. Todos los obstáculos son líneas renderizadas en Canvas 2D: el proyecto nunca requiere ni utiliza láseres físicos.
+Laberinto interactivo de evasión corporal para navegador. El sistema convierte landmarks de pose en segmentos del cuerpo, calcula su relación geométrica con obstáculos virtuales y permite avanzar por tres niveles mediante movimiento y checkpoints.
 
-## Demo local
+## Valor técnico
 
-La demo incluye dos fuentes:
+- Estimación corporal y extracción de segmentos con MediaPipe Pose Landmarker.
+- Detección de colisiones por distancia entre segmentos y control de confianza.
+- Lógica de niveles, checkpoints y estados independiente del renderizado.
+- Procesamiento local con Web Workers y Canvas 2D.
 
-- **Cámara local:** MediaPipe Pose Landmarker detecta el cuerpo completo dentro de un Web Worker. Los frames y landmarks se procesan en el navegador.
-- **Replay determinista:** fixture de landmarks normalizados, útil para probar sin cámara, permisos o buena iluminación. Está marcado como Replay en la interfaz y no pretende simular una cámara real.
+**Stack:** TypeScript, MediaPipe Tasks Vision, Vite y Vitest.
 
 ## Instalación
 
@@ -31,7 +33,7 @@ npm run preview
 
 La aplicación solicita únicamente `getUserMedia({ video, audio: false })`. El audio del micrófono nunca se pide. Pose Landmarker corre localmente en el navegador; no se suben frames, landmarks ni telemetría. El modelo inicial se descarga desde el endpoint público de MediaPipe y se cachea en el navegador. Para un despliegue completamente offline, coloca un `.task` compatible en `public/models/` y cambia `POSE_MODEL_URL` en `src/workers/vision.worker.ts`.
 
-Si el navegador bloquea la cámara, usa Replay para validar el producto completo. En una sesión real, revisa permisos del sitio, usa HTTPS o `localhost`, ilumina el cuerpo completo y deja aproximadamente 1.5–2 m de distancia.
+Replay permite reproducir secuencias de prueba para verificar el dominio del juego. En una sesión real, revisa permisos del sitio, usa HTTPS o `localhost`, ilumina el cuerpo completo y deja aproximadamente 1.5–2 m de distancia.
 
 ## Cómo jugar
 
@@ -78,7 +80,7 @@ Consulta [`docs/architecture.md`](docs/architecture.md) para el flujo cámara �
 - La experiencia está diseñada para una persona y vista frontal.
 - El modelo remoto requiere red durante la primera carga salvo que se configure el modelo local descrito arriba.
 - La cámara puede tardar en inicializar en equipos con GPU bloqueada; MediaPipe intenta GPU y luego CPU dentro del Worker.
-- El replay es determinista y sirve como fixture, no como evidencia del rendimiento del tracker real.
+- Las métricas de secuencias de prueba y las obtenidas mediante seguimiento físico se evalúan por separado; consulta [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
 ## Roadmap
 
